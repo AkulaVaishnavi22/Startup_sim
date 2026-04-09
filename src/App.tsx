@@ -131,6 +131,24 @@ export default function App() {
     };
   }, [user, view]);
 
+  const handleTopUpBudget = async () => {
+    if (!gameState || !user) return;
+    const amount = prompt("Enter amount to add to budget (₹):", "50000");
+    if (amount === null) return;
+    const numericAmount = parseInt(amount.replace(/[^0-9]/g, ''));
+    if (isNaN(numericAmount) || numericAmount <= 0) {
+      alert("Please enter a valid positive number.");
+      return;
+    }
+
+    const updatedState = {
+      ...gameState,
+      budget: gameState.budget + numericAmount
+    };
+    setGameState(updatedState);
+    await saveUserProgress(user.uid, String(gameState.currentStage), { gameState: updatedState });
+  };
+
   const handleStart = async (idea: string, budget: string) => {
     if (!user) {
       alert("Please sign in to start your journey!");
@@ -158,6 +176,7 @@ export default function App() {
       setView('map');
     } catch (error) {
       console.error("Failed to start journey:", error);
+      alert("Failed to generate your startup journey. This usually happens if the AI is busy or the API key is missing. Please try again in a moment.");
     } finally {
       setLoading(false);
     }
@@ -543,7 +562,16 @@ export default function App() {
         >
           <div className="max-w-7xl mx-auto flex justify-center gap-4">
             <Metric icon={<Target className="text-foreground w-5 h-5" />} label="Stages" value={`${gameState.currentStage - 1}/${gameState.stages.length}`} />
-            <Metric icon={<Coins className="text-foreground w-5 h-5" />} label="Budget" value={`₹${(gameState.budget || 0).toLocaleString()}`} />
+            <div className="relative group">
+              <Metric icon={<Coins className="text-foreground w-5 h-5" />} label="Budget" value={`₹${(gameState.budget || 0).toLocaleString()}`} />
+              <button 
+                onClick={handleTopUpBudget}
+                className="absolute -right-2 -top-2 bg-foreground text-white w-6 h-6 rounded-full flex items-center justify-center text-xs shadow-lg hover:scale-110 transition-transform"
+                title="Top up budget"
+              >
+                +
+              </button>
+            </div>
             <Metric icon={<Users className="text-foreground w-5 h-5" />} label="Trust" value={`${gameState.trust}%`} />
             <Metric icon={<Zap className="text-foreground w-5 h-5" />} label="Impact" value={gameState.impact} />
           </div>

@@ -5,9 +5,27 @@ import { ChevronRight, CheckCircle2 } from 'lucide-react';
 export function HomeView({ onStart, loading }: { onStart: (idea: string, budget: string) => void, loading: boolean }) {
   const [idea, setIdea] = useState('');
   const [budget, setBudget] = useState('');
+  const [loadingTipIndex, setLoadingTipIndex] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [opacity, setOpacity] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const loadingTips = [
+    "AI is architecting your 10-stage journey...",
+    "Analyzing market trends for your idea...",
+    "Simulating investor personas...",
+    "Drafting resource allocation guides...",
+    "Preparing your startup roadmap..."
+  ];
+
+  useEffect(() => {
+    if (loading) {
+      const interval = setInterval(() => {
+        setLoadingTipIndex((prev) => (prev + 1) % loadingTips.length);
+      }, 3000);
+      return () => clearInterval(interval);
+    }
+  }, [loading]);
 
   // 3D Parallax Effect with Spring Smoothing
   const mouseX = useSpring(0, { stiffness: 50, damping: 20 });
@@ -272,12 +290,18 @@ export function HomeView({ onStart, loading }: { onStart: (idea: string, budget:
                   <button 
                     onClick={() => onStart(idea, budget)}
                     disabled={loading || !idea || !budget}
-                    className="w-full bg-foreground text-white font-medium py-4 rounded-2xl hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50 disabled:hover:scale-100 flex items-center justify-center gap-2"
+                    className="w-full bg-foreground text-white font-medium py-4 rounded-2xl hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50 disabled:hover:scale-100 flex flex-col items-center justify-center gap-2 min-h-[64px]"
                   >
                     {loading ? (
-                      <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <div className="flex flex-col items-center gap-2">
+                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        <span className="text-[10px] uppercase tracking-tighter opacity-80 animate-pulse">{loadingTips[loadingTipIndex]}</span>
+                      </div>
                     ) : (
-                      <>Start Simulation <ChevronRight className="w-4 h-4" /></>
+                      <div className="flex items-center gap-2">
+                        <span>Start Simulation</span>
+                        <ChevronRight className="w-4 h-4" />
+                      </div>
                     )}
                   </button>
                 </div>
